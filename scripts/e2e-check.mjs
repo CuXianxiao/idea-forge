@@ -145,18 +145,27 @@ try {
   });
 
   await step('PWA manifest、图标与可安装性检查', async () => {
-    const res = await context.request.get(new URL('manifest.webmanifest', BASE).href);
-    assert.equal(res.status(), 200);
-    const manifest = await res.json();
+    // 在页面内 fetch，走浏览器自己的网络栈（本地预览和线上 HTTPS 都适用）
+    const info = await page.evaluate(async () => {
+      const res = await fetch('./manifest.webmanifest', { cache: 'no-store' });
+      const manifest = await res.json();
+      const icons = [];
+      for (const icon of manifest.icons) {
+        const iconRes = await fetch(new URL(icon.src, document.baseURI).href);
+        const bytes = await iconRes.blob();
+        icons.push({ src: icon.src, status: iconRes.status, size: bytes.size });
+      }
+      return { status: res.status, manifest, icons };
+    });
+    assert.equal(info.status, 200);
+    const manifest = info.manifest;
     assert.equal(manifest.display, 'standalone');
     assert.equal(manifest.short_name, '灵感熔炉');
     assert.ok(manifest.icons.some((icon) => icon.sizes === '192x192'));
     assert.ok(manifest.icons.some((icon) => icon.sizes === '512x512' && icon.purpose === 'maskable'));
-    for (const icon of manifest.icons) {
-      const iconRes = await context.request.get(new URL(icon.src, BASE).href);
-      assert.equal(iconRes.status(), 200, icon.src);
-      const bytes = await iconRes.body();
-      assert.ok(bytes.length > 2000, `${icon.src} 文件过小`);
+    for (const icon of info.icons) {
+      assert.equal(icon.status, 200, icon.src);
+      assert.ok(icon.size > 2000, `${icon.src} 文件过小`);
     }
     const cdp = await context.newCDPSession(page);
     const appManifest = await cdp.send('Page.getAppManifest');
