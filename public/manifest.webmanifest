@@ -1,0 +1,33 @@
+{
+  "name": "灵感熔炉 · 游戏点子速记",
+  "short_name": "灵感熔炉",
+  "description": "随时记下闪现的游戏想法，用碰撞玩法把旧点子串成新点子。离线可用，数据只存在手机本地。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d0c14",
+  "theme_color": "#0d0c14",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
